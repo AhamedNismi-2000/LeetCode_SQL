@@ -68,21 +68,7 @@ Explanation: Max and Jim both have the highest salary in the IT department and H
 
 */
 
- SELECT 
-     d.name AS  Department,
-     t.name AS Employee,
-     t.salary 
- FROM (
-  SELECT 
-    departmentid,
-     name,
-     salary,
-     RANK() OVER(PARTITION BY departmentId ORDER BY salary DESC) AS rnk
-  FROM employee e 
- ) AS t
- JOIN department d 
- ON d.id = t.departmentId
- WHERE rnk = 1 
+
 
 
 
@@ -165,4 +151,24 @@ INSERT INTO Department (id, name) VALUES
     FROM max m
     JOIN employee e 
     ON m.id = e.departmentId AND m.salary = e.salary
+
+
+    --- Solution 4 
+
+
+     SELECT 
+        d.name AS  Department,
+        t.name AS Employee,
+        t.salary 
+ FROM (
+  SELECT 
+        departmentid,
+        name,
+        salary,
+        RANK() OVER(PARTITION BY departmentId ORDER BY salary DESC) AS rnk
+  FROM employee e 
+ ) AS t
+ JOIN department d 
+ ON   d.id = t.departmentId
+ WHERE rnk = 1 
         
