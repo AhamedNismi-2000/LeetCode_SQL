@@ -46,6 +46,7 @@ Explanation: 1 is the only number that appears consecutively for at least three 
  
 
 */
+  
    DROP TABLE IF EXISTS Logs CASCADE;
 
     CREATE TABLE Logs (

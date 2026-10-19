@@ -68,7 +68,27 @@ Explanation: Max and Jim both have the highest salary in the IT department and H
 
 */
 
- 184_department_highest_salary.sql
+ SELECT 
+     d.name AS  Department,
+     t.name AS Employee,
+     t.salary 
+ FROM (
+  SELECT 
+    departmentid,
+     name,
+     salary,
+     RANK() OVER(PARTITION BY departmentId ORDER BY salary DESC) AS rnk
+  FROM employee e 
+ ) AS t
+ JOIN department d 
+ ON d.id = t.departmentId
+ WHERE rnk = 1 
+
+
+
+
+
+DROP TABLE IF EXISTS Employee , Department CASCADE ;
 
 CREATE TABLE Department (
     id INT PRIMARY KEY,
@@ -87,12 +107,6 @@ INSERT INTO Department (id, name) VALUES
 (1, 'IT'),
 (2, 'Sales');
 
-INSERT INTO Employee (id, name, salary, departmentId) VALUES
-(1, 'Joe', 70000, 1),
-(2, 'Jim', 90000, 1),
-(3, 'Henry', 80000, 2),
-(4, 'Sam', 60000, 2),
-(5, 'Max', 90000, 1);
 
  
   -- ### Solution 1 
@@ -130,3 +144,25 @@ INSERT INTO Employee (id, name, salary, departmentId) VALUES
     ON   e.departmentId = ms.departmentId
     WHERE e.salary = ms.max 
             
+
+    --- Solution 3 
+
+
+       WITH max AS (
+    SELECT 
+        d.id,
+        d.name AS department,
+        MAX(salary) AS salary
+    FROM employee e 
+    JOIN Department d 
+    ON e.departmentId = d.id 
+    GROUP BY d.name ,d.id
+ )
+    SELECT 
+        department,
+        e.name,
+        e.salary
+    FROM max m
+    JOIN employee e 
+    ON m.id = e.departmentId AND m.salary = e.salary
+        
