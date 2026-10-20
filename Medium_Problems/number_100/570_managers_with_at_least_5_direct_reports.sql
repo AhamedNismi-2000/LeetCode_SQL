@@ -48,6 +48,8 @@ Output:
 +------+
                                       
 */
+DROP TABLE IF EXISTS Employee CASCADE;
+
 
 
 CREATE TABLE Employee (
@@ -89,6 +91,23 @@ INSERT INTO Employee (id, name, department, managerId) VALUES
    SELECT name
    FROM report 
    WHERE count >= 5
+
+ --- Solution 3 
+  SELECT 
+     e.name
+  FROM (
+   SELECT 
+       managerId
+   FROM employee
+   GROUP BY managerId     --  find the manager who has with five reports 
+   HAVING COUNT(*) >= 5
+  ) AS t
+  JOIN employee e
+  ON e.id = t.managerId
+
+
+
+
 
 
 

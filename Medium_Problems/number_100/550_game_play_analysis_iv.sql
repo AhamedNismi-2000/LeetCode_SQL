@@ -48,11 +48,6 @@ Only the player with id 1 logged back in after the first day he had logged in so
 */
  DROP TABLE IF EXISTS Activity CASCADE;
 
-
-
-
-
-
 CREATE TABLE Activity (
     player_id INT,
     device_id INT,
