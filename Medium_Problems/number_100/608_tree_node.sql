@@ -75,6 +75,7 @@ Explanation: If there is only one node on the tree, you only need to output its 
  
 */
 
+DROP TABLE IF EXISTS Tree CASCADE; 
 
 
 CREATE TABLE Tree (

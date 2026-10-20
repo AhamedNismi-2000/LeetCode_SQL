@@ -21,7 +21,8 @@
  lon is the longitude of the policy holder's city. It's guaranteed that lon is not NULL.
  
  
- Write a solution to report the sum of all total investment values in 2016 tiv_2016, for all policyholders who:
+ Write a solution to report the sum of all total investment values in 2016 tiv_2016, 
+ for all policyholders who:
  
  have the same tiv_2015 value as one or more other policyholders, and
  are not located in the same city as any other policyholder (i.e., the (lat, lon) attribute pairs must be unique).
@@ -58,6 +59,35 @@
  
  
  */
+  DROP TABLE IF EXISTS Insurance CASCADE;
+
+    SELECT
+    ROUND(SUM(tiv_2016)::numeric,2) AS tiv_2016
+    FROM  (  
+    SELECT
+        tiv_2015
+    FROM Insurance 
+    GROUP BY tiv_2015
+    HAVING COUNT(*) >= 2
+    )  (
+        SELECT
+         lat , lon 
+         FROM insurance
+         GROUP BY lat,lon
+         HAVING COUNT(*) = 1
+    ) AS t
+    JOIN insurance i
+    ON t.tiv_2015 = i.tiv_2015 
+    
+
+
+
+
+
+
+    
+  
+
 CREATE TABLE Insurance (
     pid INT PRIMARY KEY,
     tiv_2015 FLOAT,
@@ -65,6 +95,7 @@ CREATE TABLE Insurance (
     lat FLOAT NOT NULL,
     lon FLOAT NOT NULL
 );
+
 INSERT INTO Insurance (pid, tiv_2015, tiv_2016, lat, lon)
 VALUES (1, 10, 5, 10, 10),
     (2, 20, 20, 20, 20),

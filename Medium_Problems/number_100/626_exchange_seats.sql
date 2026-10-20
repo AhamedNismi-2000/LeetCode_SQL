@@ -14,7 +14,8 @@ Each row of this table indicates the name and the ID of a student.
 The ID sequence always starts from 1 and increments continuously.
  
 
-Write a solution to swap the seat id of every two consecutive students. If the number of students is odd, the id of the last student is not swapped.
+Write a solution to swap the seat id of every two consecutive students. 
+If the number of students is odd, the id of the last student is not swapped.
 
 Return the result table ordered by id in ascending order.
 
@@ -51,7 +52,10 @@ Note that if the number of students is odd, there is no need to change the last 
 
 */
 
- 626_exchange_seats.sql
+
+ DROP TABLE IF EXISTS Seat CASCADE;
+
+    
 
 CREATE TABLE Seat (
     id INT PRIMARY KEY,
@@ -78,3 +82,6 @@ SELECT
     student
 FROM Seat
 ORDER BY id;
+
+
+
