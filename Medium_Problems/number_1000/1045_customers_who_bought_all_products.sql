@@ -64,9 +64,10 @@ The customers who bought all the products (5 and 6) are customers with IDs 1 and
 
 
 */
- 
 
-
+ DROP TABLE IF EXISTS Product,Customer CASCADE;
+    
+    W
 CREATE TABLE Product (
     product_key INT PRIMARY KEY
 );
@@ -93,7 +94,8 @@ INSERT INTO Customer (customer_id, product_key) VALUES
 
         SELECT customer_id
     FROM Customer c
-    JOIN Product p ON c.product_key = p.product_key
+    JOIN Product p 
+    ON c.product_key = p.product_key
     GROUP BY customer_id
     HAVING COUNT(DISTINCT c.product_key) = (
         SELECT COUNT(*)
@@ -115,3 +117,29 @@ INSERT INTO Customer (customer_id, product_key) VALUES
          SELECT total FROM total_product
      )
      ORDER BY customer_id
+
+
+     --- Solutuion 3 
+       
+    WITH distinct_purchases AS (
+        SELECT DISTINCT customer_id, product_key
+        FROM Customer
+    ),
+    numbered AS (
+        SELECT
+            customer_id,
+            product_key,
+            ROW_NUMBER() OVER (
+                PARTITION BY customer_id
+                ORDER BY product_key
+            ) AS rn
+        FROM distinct_purchases
+    )
+    SELECT customer_id
+    FROM numbered
+    GROUP BY customer_id
+    HAVING COUNT(DISTINCT rn) = (
+        SELECT COUNT(*)
+        FROM Product
+    );
+
