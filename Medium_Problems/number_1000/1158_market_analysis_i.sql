@@ -94,6 +94,14 @@ Output:
 
 */
 
+ DROP TABLE IF EXISTS Users, Items, Orders CASCADE;
+
+
+
+
+
+
+
 
 CREATE TABLE Users (
     user_id INT PRIMARY KEY,
@@ -196,3 +204,26 @@ INSERT INTO Orders (order_id, order_date, item_id, buyer_id, seller_id) VALUES
     AND EXTRACT(YEAR FROM o.order_date) = 2019
     GROUP BY u.user_id, u.join_date
     ORDER BY u.user_id;
+
+
+--- Solution 5 
+
+
+     SELECT 
+        u.user_id AS buyer_id,
+        u.join_date,
+        COALESCE(SUM (t.orders_in_2019),0) AS orders_in_2019
+  FROM (
+        SELECT 
+        buyer_id,
+        COUNT(*) AS orders_in_2019
+        FROM orders 
+        GROUP BY buyer_id , order_date
+        HAVING EXTRACT(YEAR FROM order_date) = 2019   
+  ) AS t
+  RIGHT JOIN Users u 
+  ON u.user_id = t.buyer_id 
+  GROUP BY   u.user_id,
+            u.join_date
+  ORDER BY buyer_id ASC          
+            
