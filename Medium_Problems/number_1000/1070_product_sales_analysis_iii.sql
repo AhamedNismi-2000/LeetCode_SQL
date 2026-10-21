@@ -50,8 +50,26 @@ Output:
 
 
 */
+  DROP TABLE IF EXISTS Sales CASCADE;
 
-  -- filename: 1070_product_sales_analysis_iii.sql
+  WITH first AS (
+    SELECT 
+       product_id,
+       MIN(year) AS first_year,
+       price
+    FROM sales
+    GROUP BY product_id,price
+  )
+   SELECT 
+     DISTINCT f.product_id,
+      f.first_year,
+     s.quantity,
+      f.price
+   FROM Sales s 
+   JOIN first f 
+   ON s.product_id = f.product_id AND s.year = f.first_year
+
+
 
 CREATE TABLE Sales (
     sale_id INT,
@@ -66,6 +84,26 @@ INSERT INTO Sales (sale_id, product_id, year, quantity, price) VALUES
 (1, 100, 2008, 10, 5000),
 (2, 100, 2009, 12, 5000),
 (7, 200, 2011, 15, 9000);
+
+
+ ---- ###  Solution 1 
+
+        SELECT 
+          product_id,
+          first_year,
+          quantity,
+          price
+    FROM (
+       SELECT 
+          product_id,
+          quantity,
+          price,
+          MIN(year) OVER (PARTITION BY product_id) AS first_year,
+          RANK() OVER(PARTITION BY product_id ORDER BY year ) AS rnk
+       FROM Sales    
+    ) AS t 
+    WHERE t.rnk = 1 
+
 
 
  -- ### Solution 1 CTE 
@@ -88,13 +126,21 @@ INSERT INTO Sales (sale_id, product_id, year, quantity, price) VALUES
 
   -- ### Solution 2 SubQuery 
 
-    SELECT product_id,
-           year AS first_year,
-           quantity,
-           price
-FROM Sales 
-WHERE year = (
-    SELECT MIN(year)
-    FROM Sales s
-    WHERE product_id = s.product_id
-);
+    SELECT 
+       t.product_id,
+       t.first_year,
+       s.quantity,
+       s.price
+    FROM(
+      SELECT 
+          product_id,
+          MIN(year) AS first_year
+      FROM Sales    
+      GROUP BY product_id
+    ) AS t
+    JOIN Sales s 
+    ON s.product_id = t.product_id AND s.year = t.first_year
+
+
+
+    
