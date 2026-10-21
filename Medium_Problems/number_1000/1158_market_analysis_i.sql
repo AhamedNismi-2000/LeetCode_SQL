@@ -225,5 +225,26 @@ INSERT INTO Orders (order_id, order_date, item_id, buyer_id, seller_id) VALUES
   ON u.user_id = t.buyer_id 
   GROUP BY   u.user_id,
             u.join_date
-  ORDER BY buyer_id ASC          
+  ORDER BY buyer_id ASC       
+
+
+  --- Solution 6 
+
+    
+  WITH order_19 AS (
+    SELECT 
+       buyer_id,
+       COUNT(*) AS orders_in_2019
+    FROM orders 
+    WHERE order_date BETWEEN '2019-01-01'  AND '2019-12-31' 
+    GROUP BY buyer_id
+  )
+  SELECT 
+     u.user_id AS buyer_id,
+     u.join_date,
+    COALESCE(orders_in_2019,0)
+  FROM Users u
+  LEFT JOIN order_19 o
+  ON u.user_id = o.buyer_id   
+   
             
