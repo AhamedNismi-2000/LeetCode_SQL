@@ -177,21 +177,6 @@ INSERT INTO Orders (order_id, order_date, item_id, buyer_id, seller_id) VALUES
     ORDER BY buyer_id;
 
 
-  --### Solution 3 SubQuery 
-
-    SELECT 
-        u.user_id AS buyer_id,
-        u.join_date,
-        (
-            SELECT COUNT(*) OVER (PARTITION BY buyer_id)
-            FROM Orders o
-            WHERE  EXTRACT(YEAR FROM o.order_date) = 2019
-        ) AS orders_in_2019
-    FROM Users u
-    ORDER BY buyer_id;
-
-
-
 -- ### Solution 4 
 
     SELECT 
