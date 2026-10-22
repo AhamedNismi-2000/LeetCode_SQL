@@ -12,8 +12,8 @@ Table: Products
 +---------------+---------+
 (product_id, change_date) is the primary key (combination of columns with unique values) of this table.
 Each row of this table indicates that the price of some product was changed to a new price at some date.
-Initially, all products have price 10.
 
+Initially, all products have price 10.
 Write a solution to find the prices of all products on the date 2019-08-16.
 
 Return the result table in any order.
@@ -46,6 +46,14 @@ Output:
 +------------+-------+
 
 */
+DROP TABLE IF EXISTS Products CASCADE;
+
+    
+
+    
+
+
+
 
 
 
@@ -69,13 +77,18 @@ INSERT INTO Products (product_id, new_price, change_date) VALUES
 
 -- ### Solution 1
 
+    SELECT
+      product_id,
+      MAX(COALESCE(CASE WHEN change_date <= '2019-08-16' THEN new_price  END ,10 ))  AS price  
+    FROM  products  
+    GROUP BY product_id
 
-
-       SELECT 
+-- ### Solution 2
+    SELECT 
        p.product_id,
        COALESCE(p2.new_price, 10) AS price
-       FROM 
-       (SELECT DISTINCT product_id FROM Products) p
+    FROM
+        ( SELECT DISTINCT product_id FROM Products ) p
        LEFT JOIN Products p2
        ON p.product_id = p2.product_id
        AND p2.change_date = (
@@ -86,7 +99,7 @@ INSERT INTO Products (product_id, new_price, change_date) VALUES
        );
 
 
-     -- ### Solution 2 CTE 
+     -- ### Solution 3 CTE 
 
      WITH latest AS (
     SELECT 
@@ -114,7 +127,7 @@ LEFT JOIN price_data pd
 ON p.product_id = pd.product_id;  
 
 
-  -- ### Solution 3 CTE + Window 
+  -- ### Solution 4 CTE + Window 
     WITH latest AS (
         SELECT 
             product_id,
