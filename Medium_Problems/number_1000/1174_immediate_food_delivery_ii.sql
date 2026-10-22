@@ -12,14 +12,18 @@ Table: Delivery
 | customer_pref_delivery_date | date    |
 +-----------------------------+---------+
 delivery_id is the column of unique values of this table.
-The table holds information about food delivery to customers that make orders at some date and specify a preferred delivery date (on the same order date or after it).
+The table holds information about food delivery to customers that make orders 
+at some date and specify a preferred delivery date (on the same order date or after it).
  
 
-If the customer's preferred delivery date is the same as the order date, then the order is called immediate; otherwise, it is called scheduled.
+If the customer's preferred delivery date is the same as the order date, 
+then the order is called immediate; otherwise, it is called scheduled.
 
-The first order of a customer is the order with the earliest order date that the customer made. It is guaranteed that a customer has precisely one first order.
+The first order of a customer is the order with the earliest order date that the customer made. 
+It is guaranteed that a customer has precisely one first order.
 
-Write a solution to find the percentage of immediate orders in the first orders of all customers, rounded to 2 decimal places.
+Write a solution to find the percentage of immediate orders in the first orders of all customers, 
+rounded to 2 decimal places.
 
 The result format is in the following example.
 
@@ -56,6 +60,10 @@ Hence, half the customers have immediate first orders.
 
 
 */
+
+
+
+
 
 
 CREATE TABLE Delivery (
@@ -126,4 +134,20 @@ WITH order_rank AS (
             COUNT(customer_id) * 100.0 / (SELECT COUNT(DISTINCT customer_id) FROM delivery),
             2
         ) AS immediate_percentage
+
+  --- Solution 4 
+
+ WITH first_order AS (
+    SELECT
+        customer_id,
+        MIN(order_date) AS first
+    FROM Delivery
+    GROUP BY customer_id
+ )
+ SELECT 
+   COUNT(f.customer_id)::numeric /(SELECT COUNT(customer_id) FROM first_order)::numeric * 100 AS immediate_percentage
+ FROM first_order f
+ JOIN Delivery d  
+ ON f.customer_id = d.customer_id AND 
+    f.first = d.customer_pref_delivery_date
     FROM immediate_order;

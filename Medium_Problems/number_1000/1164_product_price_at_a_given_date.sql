@@ -47,16 +47,7 @@ Output:
 
 */
 DROP TABLE IF EXISTS Products CASCADE;
-
-    
-
-    
-
-
-
-
-
-
+ 
 CREATE TABLE Products (
     product_id INT,
     new_price INT,
