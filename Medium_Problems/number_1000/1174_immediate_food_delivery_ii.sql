@@ -146,8 +146,25 @@ WITH order_rank AS (
  )
  SELECT 
    COUNT(f.customer_id)::numeric /(SELECT COUNT(customer_id) FROM first_order)::numeric * 100 AS immediate_percentage
- FROM first_order f
- JOIN Delivery d  
- ON f.customer_id = d.customer_id AND 
-    f.first = d.customer_pref_delivery_date
-    FROM immediate_order;
+    FROM first_order f
+    JOIN Delivery d  
+    ON f.customer_id = d.customer_id AND 
+        f.first = d.customer_pref_delivery_date
+        FROM immediate_order;
+
+
+
+  --- Solution 5 
+
+   
+    WITH find_immidiate AS (
+        SELECT 
+        customer_id,
+        CASE WHEN MIN(order_date) = MIN(customer_pref_delivery_date) THEN 'immidiate' ELSE 'scheduled' END  AS status 
+        FROM delivery    
+        GROUP BY customer_id
+    )
+    SELECT
+    COUNT(customer_id)*100.0 / ( SELECT COUNT(DISTINCT customer_id) FROM Delivery )  AS immidiate_percentage
+    FROM find_immidiate
+    WHERE status = 'immidiate'
