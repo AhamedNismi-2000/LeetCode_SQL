@@ -47,6 +47,9 @@ The person with id 3 is a friend of people 1, 2, and 4, so he has three friends 
 */
  DROP TABLE IF EXISTS RequestAccepted CASCADE;
 
+ 
+
+
 CREATE TABLE RequestAccepted (
     requester_id INT,
     accepter_id INT,
@@ -118,3 +121,27 @@ INSERT INTO RequestAccepted (requester_id, accepter_id, accept_date) VALUES
     GROUP BY id
     ORDER BY num DESC
     LIMIT 1;
+
+
+   --- Solution 3 
+   
+    WITH  common AS (
+     SELECT 
+       requester_id AS id,
+       COUNT(*) AS num
+     FROM RequestAccepted
+     GROUP BY requester_id  
+
+       UNION 
+     SELECT 
+        accepter_id AS id,
+        COUNT(*) AS num
+     FROM RequestAccepted
+     GROUP BY accepter_id  
+  )
+     SELECT id, 
+            SUM(num) 
+     FROM common
+     GROUP BY id 
+     ORDER BY  SUM(num) DESC
+     LIMIT 1 

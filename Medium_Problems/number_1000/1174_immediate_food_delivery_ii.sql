@@ -61,7 +61,7 @@ Hence, half the customers have immediate first orders.
 
 */
 
-
+DROP TABLE IF EXISTS Delivery CASCADE;
 
 
 
