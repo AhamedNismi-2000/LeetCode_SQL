@@ -65,6 +65,7 @@ Explanation: The folowing table is ordered by the turn for simplicity.
 
 
 */
+DROP TABLE IF EXISTS Queue CASCADE;
 
 
 CREATE TABLE Queue (
