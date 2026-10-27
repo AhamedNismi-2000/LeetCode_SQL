@@ -62,6 +62,7 @@ Corona Masks stock was bought at day 1 for 10$ and was sold at day 3 for 1010$. 
 
 
 */
+ DROP TABLE IF EXISTS stocks CASCADE;
 
 
 
@@ -86,7 +87,49 @@ INSERT INTO Stocks (stock_name, operation, operation_day, price) VALUES
 ('Corona Masks', 'Sell', 10, 10000);
 
 
- -- ### Solution 1 CTE 
+
+
+   --- Solution 1 
+
+   SELECT 
+      stock_name,
+      SUM(
+        CASE WHEN operation = 'Buy' THEN  -price
+             WHEN operation = 'Sell' THEN  price
+     END  
+     ) AS capital_gain_loss
+     FROM Stocks
+     GROUP BY stock_name 
+
+-- ### Solution 1 WINDOW function 
+        SELECT 
+      DISTINCT stock_name,
+      SUM(
+        CASE WHEN operation = 'Buy' THEN  -price
+             WHEN operation = 'Sell' THEN  price
+     END  
+     ) OVER (PARTITION BY stocK_name ) AS capital_gain_loss
+     FROM Stocks
+
+     
+   --- Solution 2 
+
+    WITH capital AS (
+        SELECT 
+        stock_name,
+        SUM(CASE WHEN operation = 'Buy' THEN price END ) AS loss, 
+        SUM(CASE WHEN operation = 'Sell' THEN price END ) AS gain
+        FROM stocks
+        GROUP BY stock_name 
+    )
+    SELECT 
+        stock_name,
+        gain - loss AS capital_gain_loss
+    FROM capital
+
+
+ -- ### Solution 2 CTE 
+ 
  WITH capital_gain AS (
      SELECT 
          stock_name,
@@ -115,23 +158,3 @@ INSERT INTO Stocks (stock_name, operation, operation_day, price) VALUES
 
 
 
-  -- ### Solution 2 
-   SELECT 
-      stock_name,
-      SUM(
-        CASE WHEN operation = 'Buy' THEN  -price
-             WHEN operation = 'Sell' THEN  price
-     END  
-     ) AS capital_gain_loss
-     FROM Stocks
-     GROUP BY stock_name 
-
--- ### Solution 3 WINDOW function 
-        SELECT 
-      DISTINCT stock_name,
-      SUM(
-        CASE WHEN operation = 'Buy' THEN  -price
-             WHEN operation = 'Sell' THEN  price
-     END  
-     ) OVER (PARTITION BY stocK_name ) AS capital_gain_loss
-     FROM Stocks

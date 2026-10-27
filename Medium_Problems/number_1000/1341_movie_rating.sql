@@ -166,7 +166,7 @@ INSERT INTO MovieRating (movie_id, user_id, rating, created_at) VALUES
     ORDER BY top_rated DESC, results ASC
     LIMIT 1 
    )
-   SELECT results FROM top_rater
+   SELECT results FROM top_rater 
    UNION 
    SELECT results FROM top_movie
 
@@ -240,10 +240,4 @@ INSERT INTO MovieRating (movie_id, user_id, rating, created_at) VALUES
    LIMIT 1 
 
 )
-
-
-   
-    
-  
-
 
