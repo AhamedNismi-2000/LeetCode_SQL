@@ -39,8 +39,10 @@ created_at is the user's review date.
 
 Write a solution to:
 
-Find the name of the user who has rated the greatest number of movies. In case of a tie, return the lexicographically smaller user name.
-Find the movie name with the highest average rating in February 2020. In case of a tie, return the lexicographically smaller movie name.
+Find the name of the user who has rated the greatest number of movies. 
+In case of a tie, return the lexicographically smaller user name.
+Find the movie name with the highest average rating in February 2020. 
+In case of a tie, return the lexicographically smaller movie name.
 The result format is in the following example.
 
  
@@ -91,6 +93,9 @@ Daniel and Monica have rated 3 movies ("Avengers", "Frozen 2" and "Joker") but D
 Frozen 2 and Joker have a rating average of 3.5 in February but Frozen 2 is smaller lexicographically.
 
 */
+
+ DROP TABLE IF EXISTS Movies, Users, MovieRating  CASCADE;
+
 
 
 
@@ -190,7 +195,51 @@ INSERT INTO MovieRating (movie_id, user_id, rating, created_at) VALUES
      LIMIT 1 
     )
 
+    --- Solution 3
 
+   (
+   WITH  great_user AS (
+
+     SELECT 
+       u.user_id,
+       u.name AS results ,
+       COUNT(*) AS cnt 
+     FROM users u
+     JOIN MovieRating m
+     ON u.user_id = m.user_id
+     GROUP BY  u.user_id,
+               u.name
+     ORDER BY u.user_id,u.name
+
+   )
+   SELECT 
+     results
+   FROM great_user gu
+   WHERE cnt = (SELECT MAX(cnt) FROM great_user gu1 )
+   ORDER BY results
+   LIMIT 1 
+)
+   UNION 
+(
+   WITH  great_movie AS (
+  
+      SELECT
+         m.title AS results,
+         AVG(rating) AS average_rating
+      FROM Movies m
+      JOIN MovieRating mr 
+      ON m.movie_id = mr.movie_id
+      WHERE created_at BETWEEN '2020-02-01' AND '2020-02-29' 
+      GROUP BY m.title
+   )
+   SELECT
+      results 
+   FROM great_movie gm1
+   WHERE average_rating = (SELECT MAX(average_rating) FROM great_movie gm2 )
+   ORDER BY results
+   LIMIT 1 
+
+)
 
 
    

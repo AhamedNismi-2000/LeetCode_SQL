@@ -19,7 +19,8 @@
 
     You are the restaurant owner and you want to analyze a possible expansion (there will be at least one customer every day).
 
-    Compute the moving average of how much the customer paid in a seven days window (i.e., current day + 6 days before). average_amount should be rounded to two decimal places.
+    Compute the moving average of how much the customer paid in a seven days window 
+    (i.e., current day + 6 days before). average_amount should be rounded to two decimal places.
 
     Return the result table ordered by visited_on in ascending order.
 
@@ -61,31 +62,42 @@
     3rd moving average from 2019-01-03 to 2019-01-09 has an average_amount of (120 + 130 + 110 + 140 + 150 + 80 + 110)/7 = 120
     4th moving average from 2019-01-04 to 2019-01-10 has an average_amount of (130 + 110 + 140 + 150 + 80 + 110 + 130 + 150)/7 = 142.86
 
-    */
+*/
+    DROP TABLE IF EXISTS customer CASCADE;
+    
+    SELECT * FROM customer
 
-   1321_restaurant_growth.sql
+    SELECT DISTINCT
+     amount,
+     visited_on,
+     visited_on - INTERVAL '6 Days' AS before
+    FROM customer      
+    WHERE visited_on 
 
-CREATE TABLE Customer (
-    customer_id INT,
-    name VARCHAR(255),
-    visited_on DATE,
-    amount INT,
-    PRIMARY KEY (customer_id, visited_on)
-);
+  
+    
 
-INSERT INTO Customer (customer_id, name, visited_on, amount) VALUES
-(1, 'Jhon', '2019-01-01', 100),
-(2, 'Daniel', '2019-01-02', 110),
-(3, 'Jade', '2019-01-03', 120),
-(4, 'Khaled', '2019-01-04', 130),
-(5, 'Winston', '2019-01-05', 110),
-(6, 'Elvis', '2019-01-06', 140),
-(7, 'Anna', '2019-01-07', 150),
-(8, 'Maria', '2019-01-08', 80),
-(9, 'Jaze', '2019-01-09', 110),
-(1, 'Jhon', '2019-01-10', 130),
-(3, 'Jade', '2019-01-10', 150);
-      
+    CREATE TABLE Customer (
+        customer_id INT,
+        name VARCHAR(255),
+        visited_on DATE,
+        amount INT,
+        PRIMARY KEY (customer_id, visited_on)
+    );
+
+    INSERT INTO Customer (customer_id, name, visited_on, amount) VALUES
+    (1, 'Jhon', '2019-01-01', 100),
+    (2, 'Daniel', '2019-01-02', 110),
+    (3, 'Jade', '2019-01-03', 120),
+    (4, 'Khaled', '2019-01-04', 130),
+    (5, 'Winston', '2019-01-05', 110),
+    (6, 'Elvis', '2019-01-06', 140),
+    (7, 'Anna', '2019-01-07', 150),
+    (8, 'Maria', '2019-01-08', 80),
+    (9, 'Jaze', '2019-01-09', 110),
+    (1, 'Jhon', '2019-01-10', 130),
+    (3, 'Jade', '2019-01-10', 150);
+        
   -- ### Solution 1  Preceding and Current Row 
     SELECT
         DISTINCT visited_on,
