@@ -28,7 +28,10 @@ action is an ENUM (category) of the type ('confirmed', 'timeout')
 Each row of this table indicates that the user with ID user_id requested a confirmation message at time_stamp and that confirmation message was either confirmed ('confirmed') or expired without confirming ('timeout').
  
 
-The confirmation rate of a user is the number of 'confirmed' messages divided by the total number of requested confirmation messages. The confirmation rate of a user that did not request any confirmation messages is 0. Round the confirmation rate to two decimal places.
+The confirmation rate of a user is the number of 'confirmed' 
+messages divided by the total number of requested confirmation messages. 
+The confirmation rate of a user that did not request any confirmation messages is 0. 
+Round the confirmation rate to two decimal places.
 
 Write a solution to find the confirmation rate of each user.
 
@@ -80,7 +83,6 @@ User 2 made 2 requests where one was confirmed and the other timed out. The conf
 */
 
 
-
 CREATE TABLE Signups (
     user_id INT PRIMARY KEY,
     time_stamp TIMESTAMP
@@ -112,10 +114,12 @@ INSERT INTO Confirmations (user_id, time_stamp, action) VALUES
 
 
  -- ### Solution 1 
+ 
+
     SELECT 
         s.user_id,
         ROUND(
-            COALESCE(SUM(CASE WHEN c.action = 'confirmed' THEN 1 END) *1.0
+            COALESCE(SUM(CASE WHEN c.action = 'confirmed' THEN 1 END) * 1.0
           / NULLIF(COUNT(c.user_id),0),0), 
             2
         ) AS confirmation_rate
@@ -124,7 +128,19 @@ INSERT INTO Confirmations (user_id, time_stamp, action) VALUES
         ON s.user_id = c.user_id
     GROUP BY s.user_id; 
 
--- ### Solution 2
+    -- ### Solution 2
+
+    SELECT 
+        s.user_id,
+        ROUND(SUM(CASE WHEN action = 'confirmed' THEN 1 ELSE 0  END ) :: numeric / COUNT(*),2) AS confirmation_rate
+    FROM confirmations c 
+    RIGHT JOIN  signups s
+    ON c.user_id = s.user_id
+    GROUP BY s.user_id 
+
+
+
+-- ### Solution 3
  
     WITH confirmation AS (
         SELECT user_id,
