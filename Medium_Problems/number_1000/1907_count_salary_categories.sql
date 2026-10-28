@@ -52,6 +52,8 @@ Average Salary: No accounts.
 High Salary: Accounts 3, 6, and 8.
 */
 
+DROP TABLE IF EXISTS Accounts CASCADE;
+
 
 
 CREATE TABLE Accounts (
@@ -108,11 +110,10 @@ WITH categories AS (
 )
 SELECT 
     c.category,
-    COUNT(a.account_id) AS accounts_count
+    COUNT(a.category) AS accounts_count
 FROM categories c
 LEFT JOIN (
     SELECT 
-        account_id,
         CASE 
             WHEN income < 20000                THEN 'Low Salary'
             WHEN income BETWEEN 20000 AND 50000 THEN 'Average Salary'
@@ -121,7 +122,8 @@ LEFT JOIN (
     FROM Accounts 
 ) a ON c.category = a.category
 GROUP BY c.category;    
-        
+
+
 
 
 
