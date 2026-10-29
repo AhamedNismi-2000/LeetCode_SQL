@@ -66,8 +66,9 @@
 */
     DROP TABLE IF EXISTS customer CASCADE;
     
-     
+     SELECT * FROM Customer
     
+              
 
     CREATE TABLE Customer (
         customer_id INT,
@@ -125,6 +126,19 @@
     ORDER BY visited_on
     LIMIT 4 ;
 
+
+
+  --- Solution 3
+
+   SELECT 
+        visited_on,
+        SUM(amount) OVER (ORDER BY visited_on
+                             RANGE BETWEEN CURRENT ROW AND INTERVAL '6 Days' FOLLOWING  ) AS amount ,
+        ROUND(AVG(amount) OVER (ORDER BY visited_on 
+                          RANGE BETWEEN CURRENT ROW AND INTERVAL '6 DAYS' FOLLOWING ),2) AS average_amount
+    FROM customer     
+    LIMIT 4                     
+                   
 
 
 
