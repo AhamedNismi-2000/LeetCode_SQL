@@ -12,8 +12,10 @@ Table: Scores
 | exam_date   | varchar |
 +-------------+---------+
 (student_id, subject, exam_date) is the primary key for this table.
-Each row contains information about a student's score in a specific subject on a particular exam date. score is between 0 and 100 (inclusive).
-Write a solution to find the students who have shown improvement. A student is considered to have shown improvement if they meet both of these conditions:
+Each row contains information about a student's score in a specific subject on a particular exam date.
+ score is between 0 and 100 (inclusive).
+Write a solution to find the students who have shown improvement. 
+A student is considered to have shown improvement if they meet both of these conditions:
 
 Have taken exams in the same subject on at least two different dates
 Their latest score in that subject is higher than their first score
@@ -63,6 +65,8 @@ Result table is ordered by student_id, subject.
 
 
 */
+  DROP TABLE IF EXISTS Scores CASCADE;
+   
 
 
 
@@ -86,7 +90,25 @@ INSERT INTO Scores (student_id, subject, score, exam_date) VALUES
 (104, 'Physics', 85, '2023-02-15');
 
 
- --### Solution 1 CTE 
+
+  --- Solution 1 
+
+       WITH eligible AS (
+  SELECT DISTINCT
+     student_id,
+     subject ,
+     MIN(score) OVER(PARTITION BY student_id,subject ORDER BY exam_date  ) AS first_score,
+     MAX(score) OVER(PARTITION BY student_id,subject ORDER BY exam_date DESC) AS latest_score
+  FROM scores 
+  ORDER BY student_id    
+
+   )
+   SELECT 
+      *
+   FROM eligible  
+   WHERE latest_score > first_score
+
+ --### Solution 2 CTE 
 
     WITH high_pref AS (
           SELECT 
@@ -115,7 +137,7 @@ INSERT INTO Scores (student_id, subject, score, exam_date) VALUES
     WHERE latest_score > first_score       
 
 
-    --### Solution 2 CTE 
+    --### Solution 3 CTE 
     
     WITH high_pref AS (
           SELECT 
@@ -138,7 +160,7 @@ INSERT INTO Scores (student_id, subject, score, exam_date) VALUES
     ORDER BY student_id, subject
   
 
-  --### Solution 3 CTE 
+  --### Solution 4 CTE 
 
 WITH latest_date AS (
     SELECT 
