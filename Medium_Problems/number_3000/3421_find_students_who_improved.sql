@@ -108,6 +108,29 @@ INSERT INTO Scores (student_id, subject, score, exam_date) VALUES
    FROM eligible  
    WHERE latest_score > first_score
 
+
+
+   --- Solution 2 
+
+WITH eligible AS (
+   SELECT 
+   DISTINCT
+      student_id,
+      subject,
+      FIRST_VALUE(score) OVER(PARTITION BY student_id,subject ORDER BY exam_date  ) AS first_score,
+      LAST_VALUE(score)  OVER(PARTITION BY student_id,subject ORDER BY exam_date 
+      RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING )  AS latest_score
+   FROM Scores   
+   ORDER BY student_id
+)
+ SELECT
+   *
+ FROM eligible
+ WHERE latest_score > first_score   
+
+
+
+
  --### Solution 2 CTE 
 
     WITH high_pref AS (
