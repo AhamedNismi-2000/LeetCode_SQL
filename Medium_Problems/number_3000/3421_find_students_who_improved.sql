@@ -101,7 +101,6 @@ INSERT INTO Scores (student_id, subject, score, exam_date) VALUES
      MAX(score) OVER(PARTITION BY student_id,subject ORDER BY exam_date DESC) AS latest_score
   FROM scores 
   ORDER BY student_id    
-
    )
    SELECT 
       *
@@ -128,10 +127,27 @@ WITH eligible AS (
  FROM eligible
  WHERE latest_score > first_score   
 
+ --- Solution 3
+
+WITH eligible AS (
+   SELECT 
+   DISTINCT
+      student_id,
+      subject,
+      FIRST_VALUE(score) OVER(PARTITION BY student_id,subject ORDER BY exam_date DESC ) AS latest_score,
+      FIRST_VALUE(score) OVER(PARTITION BY student_id,subject ORDER BY exam_date  ) AS first_score  
+   FROM Scores   
+   ORDER BY student_id
+)
+ SELECT
+   *
+ FROM eligible
+ WHERE latest_score > first_score   
 
 
 
- --### Solution 2 CTE 
+
+ --### Solution 4 CTE 
 
     WITH high_pref AS (
           SELECT 
@@ -160,7 +176,7 @@ WITH eligible AS (
     WHERE latest_score > first_score       
 
 
-    --### Solution 3 CTE 
+    --### Solution 5 CTE 
     
     WITH high_pref AS (
           SELECT 
@@ -183,7 +199,7 @@ WITH eligible AS (
     ORDER BY student_id, subject
   
 
-  --### Solution 4 CTE 
+  --### Solution 6 CTE 
 
 WITH latest_date AS (
     SELECT 
