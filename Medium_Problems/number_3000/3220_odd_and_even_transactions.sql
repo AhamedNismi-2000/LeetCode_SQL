@@ -12,7 +12,8 @@ Table: transactions
 +------------------+------+
 The transactions_id column uniquely identifies each row in this table.
 Each row of this table contains the transaction id, amount and transaction date.
-Write a solution to find the sum of amounts for odd and even transactions for each day. If there are no odd or even transactions for a specific date, display as 0.
+Write a solution to find the sum of amounts for odd and even transactions for each day. 
+If there are no odd or even transactions for a specific date, display as 0.
 
 Return the result table ordered by transaction_date in ascending order.
 
@@ -64,7 +65,9 @@ Note: The output table is ordered by transaction_date in ascending order.
 
 */
 
-  -- filename: 3220_odd_and_even_transactions.sql
+ DROP TABLE IF EXISTS  transaction CASCADE;
+
+  
 
 CREATE TABLE transactions (
     transaction_id INT PRIMARY KEY,
@@ -90,3 +93,34 @@ INSERT INTO transactions (transaction_id, amount, transaction_date) VALUES
    FROM transactions
    GROUP BY transaction_date
    ORDER BY transaction_date
+
+
+
+   --- Solution 2 
+
+    
+  WITH odd AS (
+    SELECT transaction_id,
+           amount 
+    FROM transactions
+    WHERE  amount % 2 = 1 
+  ),
+  
+   even AS (
+        SELECT 
+            transaction_id,
+            amount 
+        FROM transactions
+        WHERE amount % 2 = 0 
+  )
+      SELECT 
+        t.transaction_date,
+        COALESCE(SUM(o.amount),0) AS odd_sum,
+        SUM(e.amount) AS even_sum 
+      FROM  transactions t
+      LEFT JOIN  odd o
+      ON o.transaction_id = t.transaction_id
+      LEFT JOIN even e 
+      ON e.transaction_id = t.transaction_id
+      GROUP BY t.transaction_date
+  
