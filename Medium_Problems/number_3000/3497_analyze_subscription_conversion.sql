@@ -15,7 +15,8 @@ Table: UserActivity
 activity_type is one of ('free_trial', 'paid', 'cancelled').
 activity_duration is the number of minutes the user spent on the platform that day.
 Each row represents a user's activity on a specific date.
-A subscription service wants to analyze user behavior patterns. The company offers a 7-day free trial, after which users can subscribe to a paid plan or cancel. Write a solution to:
+A subscription service wants to analyze user behavior patterns. 
+The company offers a 7-day free trial, after which users can subscribe to a paid plan or cancel. Write a solution to:
 
 Find users who converted from free trial to paid subscription
 Calculate each user's average daily activity duration during their free trial period (rounded to 2 decimal places)
@@ -92,6 +93,35 @@ The result table only includes users who converted from free trial to paid subsc
 
 
 */
+
+  DROP TABLE IF EXISTS UserActivity CASCADE;
+  
+  WITH CTE AS (
+  SELECT 
+      PERCENTILE_CONT(0.5) WITHIN GROUP(ORDER BY activity_duration) AS paid_median,
+  FROM useractivity
+  WHERE activity_type = 'paid'
+ 
+  ), CT AS (
+    SELECT 
+        user_id,
+        ROUND(AVG(CASE WHEN activity_type='free_trial' THEN activity_duration END ),2)   AS trial_avg_duration ,
+        ROUND(AVG(CASE WHEN activity_type='paid' THEN activity_duration END ),2)   AS paid_avg_duration
+    FROM useractivity u
+    GROUP BY user_id
+    HAVING  ROUND(AVG(CASE WHEN activity_type='paid' THEN activity_duration END ),2) IS NOT NULL 
+    ORDER BY user_id
+  )
+  SELECT 
+    user_id,
+    paid_avg_duration,
+    CASE WHEN paid_avg_duration > paid_median THEN 'high_value_subs' 
+         ELSE 'low_value_subs' END AS customer_value 
+  FROM CT
+  CROSS JOIN CTE        
+
+
+
 
 
 
