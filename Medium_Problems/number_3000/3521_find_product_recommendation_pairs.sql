@@ -29,7 +29,8 @@ Identify distinct product pairs frequently purchased together by the same custom
 For each product pair, determine how many customers purchased both products
 A product pair is considered for recommendation if at least 3 different customers have purchased both products.
 
-Return the result table ordered by customer_count in descending order, and in case of a tie, by product1_id in ascending order, and then by product2_id in ascending order.
+Return the result table ordered by customer_count in descending order, and in case of a tie, 
+by product1_id in ascending order, and then by product2_id in ascending order.
 
 The result format is in the following example.
 
@@ -99,6 +100,8 @@ The result is ordered by customer_count in descending order. For pairs with the 
 
 
 */
+  DROP TABLE IF EXISTS ProductPurchases,ProductInfo CASCADE;
+    
 
 CREATE TABLE ProductPurchases (
     user_id INT,

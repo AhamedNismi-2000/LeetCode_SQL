@@ -30,7 +30,10 @@ Winter: December, January, February
 Spring: March, April, May
 Summer: June, July, August
 Fall: September, October, November
-The popularity of a category is determined by the total quantity sold in that season. If there is a tie, select the category with the highest total revenue (quantity × price). If there is still a tie, return the lexicographically smaller category.
+
+The popularity of a category is determined by the total quantity sold in that season. 
+If there is a tie, select the category with the highest total revenue (quantity × price). 
+If there is still a tie, return the lexicographically smaller category.
 
 Return the result table ordered by season in ascending order.
 
@@ -109,7 +112,13 @@ Fitness: 2 Yoga Mats sold in Feb, revenue $24.00
 Most popular: Apparel with highest total quantity (9) and highest revenue ($110.00)
 The result table is ordered by season in ascending order.
 
+Winter: December, January, February
+Spring: March, April, May
+Summer: June, July, August
+Fall: September, October, November
+
 */
+  DROP TABLE IF EXISTS Sales,products CASCADE;
 
 
 
@@ -159,6 +168,38 @@ INSERT INTO products (product_id, product_name, category) VALUES
 
 -- ### Solution 1 
 
+ WITH seasonal_sales AS (
+  SELECT 
+    CASE WHEN  EXTRACT(MONTH FROM sale_date) IN (12,1,2) THEN 'Winter' 
+         WHEN  EXTRACT(MONTH FROM sale_date) IN (3,4,5)  THEN 'Spring'
+         WHEN  EXTRACT(MONTH FROM sale_date) IN (6,7,8)  THEN 'Summer'
+         WHEN  EXTRACT(MONTH FROM sale_date) IN (9,10,11)  THEN 'Fall' END AS Season,
+         category,
+         SUM(quantity) AS total_quantity ,
+         SUM(quantity*price) AS total_revenue
+  FROM Sales s  
+  JOIN products p
+  ON s.product_id = p.product_id
+  GROUP BY Season , category
+  
+ )
+   SELECT 
+      season,
+      category,
+      total_quantity,
+      total_revenue
+    FROM (  
+  SELECT *,
+       RANK() OVER(PARTITION BY Season ORDER BY total_quantity DESC , total_revenue DESC ) AS rnk
+  FROM seasonal_sales
+    ) t
+  WHERE rnk = 1
+  ORDER BY Season
+
+
+
+--- ### Solution 2
+
     WITH season_sales AS (
         SELECT 
             sale_id,
@@ -202,7 +243,8 @@ INSERT INTO products (product_id, product_name, category) VALUES
     WHERE rnk = 1     
     
 
--- ### Solution 2 
+-- ### Solution 3
+
    WITH sales_analyse AS (
     SELECT 
         s.sale_id,
