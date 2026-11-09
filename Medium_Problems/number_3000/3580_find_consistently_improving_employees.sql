@@ -107,6 +107,12 @@ The output table is ordered by improvement_score in descending order, then by na
 
 
 */
+DROP TABLE IF EXISTS employee,performance_reviews CASCADE
+  
+
+
+
+
 
 
 
@@ -123,6 +129,13 @@ CREATE TABLE performance_reviews (
     FOREIGN KEY (employee_id) REFERENCES employees(employee_id)
 );
 
+INSERT INTO employees (employee_id, name)
+VALUES
+    (1, 'Alice Johnson'),
+    (2, 'Bob Smith'),
+    (3, 'Carol Davis'),
+    (4, 'David Wilson'),
+    (5, 'Emma Brown');
 
 INSERT INTO performance_reviews (review_id, employee_id, review_date, rating) VALUES
 (1, 1, '2023-01-15', 2),
@@ -143,52 +156,58 @@ INSERT INTO performance_reviews (review_id, employee_id, review_date, rating) VA
 (16, 5, '2023-02-15', 3),
 (17, 5, '2023-05-15', 2);
 
-DROP TABLE IF EXISTS  CASCADE 
 
 
-  ---###  Solution 1 
-
-   WITH eligible_emp AS (
+  ---###  Solution 1
+  
+ WITH  eligible AS ( 
     SELECT 
-        e.name,
-        pr.employee_id,
-        COUNT(pr.employee_id) AS total_review
-    FROM performance_reviews pr
-    JOIN employees e
-        ON pr.employee_id = e.employee_id
-    GROUP BY e.name, pr.employee_id
-    HAVING COUNT(pr.employee_id) >= 3
-),
-
-recent_reviews AS (
-    SELECT *
-    FROM (
-        SELECT 
-            *,
-            ROW_NUMBER() OVER (PARTITION BY employee_id ORDER BY review_date DESC) AS rn
-        FROM performance_reviews
-    ) t
-    WHERE rn <= 3
-),
-
-improvement AS (
-    SELECT
         employee_id,
-        MAX(rating) - MIN(rating) AS improvement_score
-    FROM recent_reviews
-    GROUP BY employee_id
-)
+        review_date,
+        rating,
+        ROW_NUMBER() OVER(PARTITION BY employee_id ORDER BY review_date DESC ) AS rn
+    FROM performance_reviews
 
-SELECT 
-    ee.employee_id,
-    ee.name,
-    i.improvement_score
-FROM eligible_emp ee
-JOIN improvement i
-    ON ee.employee_id = i.employee_id
-WHERE i.improvement_score IS NOT NULL
-AND i.improvement_score != 0
-ORDER BY i.improvement_score DESC , ee.name 
+    ) , eliminate AS (
+
+    SELECT 
+        *,
+        LAG(rating) OVER (PARTITION BY employee_id ORDER BY review_date) AS prev_rating
+    FROM eligible 
+    WHERE rn <= 3 
+
+    ), top_3 AS (
+    SELECT 
+       *
+    FROM eliminate e
+    WHERE rating > prev_rating  OR prev_rating IS NULL 
+    ), lastt AS (
+    SELECT 
+      employee_id
+    FROM top_3
+    GROUP BY employee_id
+    HAVING COUNT(*) >=3 
+    )
+    SELECT 
+        t.employee_id,
+        e.name,
+        MAX(t.rating) - MIN(t.rating) AS improvement_score
+    FROM top_3 t
+    JOIN lastt l
+    ON t.employee_id = l.employee_id  
+    JOIN employees e 
+    ON e.employee_id = l.employee_id
+    GROUP BY t.employee_id,e.name
+    ORDER BY improvement_score DESC , e.name 
+       
+
+    --- Solution 2 
+
+
+     
+
+
+
 
 
  --- ### Solution 2 
@@ -284,4 +303,7 @@ ranked_reviewed AS (
     AND rn1 > rn2 
     AND rn2 > rn3
     ORDER BY improvement_score DESC, e.name ASC;
+
+
+
 
