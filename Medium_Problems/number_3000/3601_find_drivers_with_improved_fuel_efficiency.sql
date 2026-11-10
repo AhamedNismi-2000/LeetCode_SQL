@@ -147,7 +147,31 @@ The output table is ordered by efficiency improvement in descending order then b
 
 
     ---### Solution 1 
+
+
+      WITH both_halves AS (
+       SELECT 
+          driver_id,
+          ROUND(AVG(CASE WHEN EXTRACT(MONTH FROM trip_date ) BETWEEN 1 AND 6 THEN  distance_km/fuel_consumed END),2) AS first,
+          ROUND(AVG(CASE WHEN EXTRACT(MONTH FROM trip_date ) BETWEEN 7 AND 12 THEN distance_km/fuel_consumed END),2) AS second
+         FROM trips 
+         GROUP BY  driver_id
+  )
+    SELECT 
+       b.driver_id,
+       d.driver_name,
+       b.first,
+       b.second,
+       (b.second - b.first) AS efficiency_improvement
+    FROM both_halves b 
+    JOIN  drivers d   
+    ON b.driver_id = d.driver_id
+    WHERE b.first IS NOT NULL OR b.second IS NOT NULL
+    AND b.second > b.
     
+
+    --- Solution 2 
+
     WITH both_halves AS (
          SELECT 
           driver_id,
@@ -156,7 +180,7 @@ The output table is ordered by efficiency improvement in descending order then b
             CASE WHEN EXTRACT(MONTH FROM trip_date ) BETWEEN 7 AND 12 THEN distance_km END AS second_dist,
             CASE WHEN EXTRACT(MONTH FROM trip_date ) BETWEEN 7 AND 12 THEN fuel_consumed END AS second_fuel
          FROM trips  
-    ) 
+    ) , shortlist AS (
     SELECT 
         driver_id,
         ROUND(AVG(first_dist/first_fuel),2) AS first_half_avg,
@@ -177,6 +201,9 @@ The output table is ordered by efficiency improvement in descending order then b
     WHERE efficiency_improvement IS NOT NULL 
     AND s.second_half_avg > s.first_half_avg
     ORDER BY efficiency_improvement DESC , driver_name ASC
+
+
+    --- Solutiom 3 
 
     WITH good_driver AS (
     SELECT 
@@ -206,16 +233,11 @@ The output table is ordered by efficiency improvement in descending order then b
         FROM good_driver
         GROUP BY  driver_id,driver_name 
         HAVING COUNT(DISTINCT half_year) = 2
-        
-     
     ) temp
     ORDER BY efficiency_improvement DESC , driver_name ASC
 
 
-
-
-    ---### Solution 2 
-    
+    ---### Solution 4 
 
     WITH good_driver AS (
     SELECT 
@@ -235,10 +257,7 @@ The output table is ordered by efficiency improvement in descending order then b
         driver_name,
         first_half_avg,
         second_half_avg,
-        ROUND(second_half_avg - first_half_avg ,2) AS efficiency_improvement
-  
-
-        
+        ROUND(second_half_avg - first_half_avg ,2) AS efficiency_improvement     
     FROM (
         SELECT  
             driver_id,
@@ -247,9 +266,6 @@ The output table is ordered by efficiency improvement in descending order then b
             ROUND(AVG(CASE WHEN half_year = 'Second Half' THEN  distance_km/fuel_consumed  END ),2) AS second_half_avg 
         FROM good_driver
         GROUP BY  driver_id,driver_name 
-       
-        
-     
     ) temp
     WHERE  ROUND(second_half_avg - first_half_avg ,2) IS NOT NULL AND second_half_avg > first_half_avg
     ORDER BY efficiency_improvement DESC , driver_name ASC
@@ -270,7 +286,6 @@ The output table is ordered by efficiency improvement in descending order then b
     FROM Trips t
  
 ),
-
  temp AS (
     SELECT  
         driver_id,
@@ -287,7 +302,6 @@ The output table is ordered by efficiency improvement in descending order then b
     GROUP BY driver_id
     HAVING COUNT(DISTINCT half_year) = 2
 )
-
 SELECT 
     t.driver_id,
     d.driver_name,
@@ -298,9 +312,11 @@ FROM temp t
 JOIN drivers d
 ON t.driver_id = d.driver_id
 WHERE second_half_avg > first_half_avg
-ORDER BY efficiency_improvement DESC, driver_name ASC;
-  
-        
+ORDER BY efficiency_improvement DESC, driver_name ASC;3
+
+
+
+
 
 
      
