@@ -168,7 +168,7 @@ INSERT INTO performance_reviews (review_id, employee_id, review_date, rating) VA
         ROW_NUMBER() OVER(PARTITION BY employee_id ORDER BY review_date DESC ) AS rn
     FROM performance_reviews
 
-    ) , eliminate AS (
+    ), eliminate AS (
 
     SELECT 
         *,
@@ -177,50 +177,40 @@ INSERT INTO performance_reviews (review_id, employee_id, review_date, rating) VA
     WHERE rn <= 3 
 
     ), top_3 AS (
-    SELECT 
-       *
-    FROM eliminate e
-    WHERE rating > prev_rating  OR prev_rating IS NULL 
+            SELECT 
+            *
+            FROM eliminate e
+            WHERE rating > prev_rating  OR prev_rating IS NULL 
+            
     ), lastt AS (
-    SELECT 
-      employee_id
-    FROM top_3
-    GROUP BY employee_id
-    HAVING COUNT(*) >=3 
+            SELECT 
+            employee_id
+            FROM top_3
+            GROUP BY employee_id
+            HAVING COUNT(*) >=3 
     )
-    SELECT 
-        t.employee_id,
-        e.name,
-        MAX(t.rating) - MIN(t.rating) AS improvement_score
-    FROM top_3 t
-    JOIN lastt l
-    ON t.employee_id = l.employee_id  
-    JOIN employees e 
-    ON e.employee_id = l.employee_id
-    GROUP BY t.employee_id,e.name
-    ORDER BY improvement_score DESC , e.name 
+            SELECT 
+                t.employee_id,
+                e.name,
+                MAX(t.rating) - MIN(t.rating) AS improvement_score
+            FROM top_3 t
+            JOIN lastt l
+            ON t.employee_id = l.employee_id  
+            JOIN employees e 
+            ON e.employee_id = l.employee_id
+            GROUP BY t.employee_id,e.name
+            ORDER BY improvement_score DESC , e.name 
        
-
-    --- Solution 2 
-
-
-     
-
-
-
 
 
  --- ### Solution 2 
 
     WITH eligible_emp AS (
         SELECT 
-            e.name,
             pr.employee_id,
             COUNT(pr.employee_id) AS total_review
         FROM performance_reviews pr
-        JOIN employees e
-            ON pr.employee_id = e.employee_id
-        GROUP BY e.name, pr.employee_id
+        GROUP BY  pr.employee_id
         HAVING COUNT(pr.employee_id) >= 3
     ),
     recent_reviews AS (
@@ -258,14 +248,14 @@ INSERT INTO performance_reviews (review_id, employee_id, review_date, rating) VA
     )
 
     SELECT 
-        ee.employee_id,
-        ee.name,
+        e.employee_id,
+        e.name,
         i.improvement_score
-    FROM eligible_emp ee
+    FROM employees e 
     JOIN improvement i
-        ON ee.employee_id = i.employee_id
+        ON e.employee_id = i.employee_id
     WHERE i.is_increasing = 1
-    ORDER BY i.improvement_score DESC, ee.name ASC;
+    ORDER BY i.improvement_score DESC, e.name ASC;
 
 
 --- ### Solution 3 

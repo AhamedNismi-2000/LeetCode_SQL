@@ -100,7 +100,10 @@ Output table is ordered by recovery_time in ascending order, and then by patient
 
 
 */
-
+    DROP TABLE IF EXISTS Patients,covid_tests CASCADE;
+    
+   SELECT * FROM patients
+  
 
     CREATE TABLE patients (
         patient_id INT PRIMARY KEY,
@@ -165,7 +168,6 @@ Output table is ordered by recovery_time in ascending order, and then by patient
         p.patient_name,
         p.age,
         fna.negative_test_date - fp.positive_test_date AS recovery_time
-        ,  fna.negative_test_date , fp.positive_test_date
     FROM first_positive fp
     JOIN first_negative_after fna 
         ON fp.patient_id = fna.patient_id
@@ -191,9 +193,12 @@ Output table is ordered by recovery_time in ascending order, and then by patient
         p.age,
         MIN(a.test_date) - a.first_positive_date AS recovery_time
     FROM annotated a
-    JOIN patients p ON a.patient_id = p.patient_id
+    JOIN patients p 
+    ON a.patient_id = p.patient_id
     WHERE a.result = 'Negative'
     AND a.first_positive_date IS NOT NULL
-    AND a.test_date > a.first_positive_date   -- ← enforces "after"
+    AND a.test_date > a.first_positive_date   <--- enforces "after"
     GROUP BY p.patient_id, p.patient_name, p.age, a.first_positive_date
     ORDER BY recovery_time, p.patient_name;
+
+

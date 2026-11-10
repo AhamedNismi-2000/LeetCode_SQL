@@ -25,7 +25,8 @@ Table: trips
 +---------------+---------+
 trip_id is the unique identifier for this table.
 Each row represents a trip made by a driver, including the distance traveled and fuel consumed for that trip.
-Write a solution to find drivers whose fuel efficiency has improved by comparing their average fuel efficiency in the first half of the year with the second half of the year.
+Write a solution to find drivers whose fuel efficiency 
+has improved by comparing their average fuel efficiency in the first half of the year with the second half of the year.
 
 Calculate fuel efficiency as distance_km / fuel_consumed for each trip
 First half: January to June, Second half: July to December
