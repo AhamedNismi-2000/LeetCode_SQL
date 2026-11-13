@@ -145,8 +145,7 @@ The output table is ordered by efficiency improvement in descending order then b
     (11, 4, '2023-11-30', 140.0, 11.0),
     (12, 5, '2023-02-28', 110.0, 11.5);
 
-
-    ---### Solution 1 
+    ---### Solution 1
 
 
       WITH both_halves AS (
@@ -166,8 +165,8 @@ The output table is ordered by efficiency improvement in descending order then b
     FROM both_halves b 
     JOIN  drivers d   
     ON b.driver_id = d.driver_id
-    WHERE b.first IS NOT NULL OR b.second IS NOT NULL
-    AND b.second > b.
+    WHERE b.first IS NOT NULL AND b.second IS NOT NULL
+    AND b.second > b.first
     
 
     --- Solution 2 

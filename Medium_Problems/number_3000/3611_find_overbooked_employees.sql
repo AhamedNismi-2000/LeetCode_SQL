@@ -1,3 +1,5 @@
+/*
+
 3611 Find Overbooked Employees
 
 
@@ -94,6 +96,7 @@ Bob Smith (employee_id = 2): Week of June 5-11: 15.0 + 8.0 = 23.0 hours (> 20), 
 Carol Davis (employee_id = 3): Week of June 5-11: 4.0 + 3.0 = 7.0 hours (< 20). No meeting-heavy weeks
 Emma Brown (employee_id = 5): Week of June 5-11: 2.0 hours (< 20). No meeting-heavy weeks
 The result table is ordered by meeting_heavy_weeks in descending order, then by employee name in ascending order.
+*/
 
 
 CREATE TABLE employees (
@@ -132,6 +135,7 @@ INSERT INTO meetings (meeting_id, employee_id, meeting_date, meeting_type, durat
 (11, 4, '2023-06-05', 'Team', 25.0),
 (12, 4, '2023-06-19', 'Client', 22.0),
 (13, 5, '2023-06-05', 'Training', 2.0);
+
 
 
   -- ### Solution 1
