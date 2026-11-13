@@ -165,7 +165,7 @@ INSERT INTO meetings (meeting_id, employee_id, meeting_date, meeting_type, durat
                 SUM(CASE WHEN meeting_type IN ('Training','Client','Team') THEN duration_hours END ) AS total_meeting 
             FROM meetings
             GROUP BY employee_id,week,year
-            ORDER BY employee_id
+
     )
 
     SELECT 
@@ -182,6 +182,7 @@ INSERT INTO meetings (meeting_id, employee_id, meeting_date, meeting_type, durat
                 e.department,
                 im.year
     HAVING COUNT(*) >= 2 
+    ORDER BY meeting_heavy_weeks DESC , employee_name ASC
 
 
 
