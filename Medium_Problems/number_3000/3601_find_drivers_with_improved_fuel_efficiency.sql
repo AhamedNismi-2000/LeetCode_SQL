@@ -109,7 +109,6 @@ The output table is ordered by efficiency improvement in descending order then b
 
 
 
-
     CREATE TABLE drivers (
         driver_id INT PRIMARY KEY,
         driver_name VARCHAR(255)

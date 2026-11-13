@@ -96,8 +96,25 @@ Bob Smith (employee_id = 2): Week of June 5-11: 15.0 + 8.0 = 23.0 hours (> 20), 
 Carol Davis (employee_id = 3): Week of June 5-11: 4.0 + 3.0 = 7.0 hours (< 20). No meeting-heavy weeks
 Emma Brown (employee_id = 5): Week of June 5-11: 2.0 hours (< 20). No meeting-heavy weeks
 The result table is ordered by meeting_heavy_weeks in descending order, then by employee name in ascending order.
-*/
 
+
+
+
+
+    Write a solution to find employees who are meeting-heavy - employees who spend more than 50% of their working time in meetings during any given week.
+
+    Assume a standard work week is 40 hours
+    Calculate total meeting hours per employee per week (Monday to Sunday)
+    An employee is meeting-heavy if their weekly meeting hours > 20 hours (50% of 40 hours)
+    Count how many weeks each employee was meeting-heavy
+    Only include employees who were meeting-heavy for at least 2 weeks
+    Return the result table ordered by the number of meeting-heavy weeks in descending order, then by employee name in ascending order.
+
+
+*/
+  DROP TABLE IF EXISTS employees,meetings CASCADE;
+
+  
 
 CREATE TABLE employees (
     employee_id INT PRIMARY KEY,
@@ -139,6 +156,36 @@ INSERT INTO meetings (meeting_id, employee_id, meeting_date, meeting_type, durat
 
 
   -- ### Solution 1
+    
+        WITH is_meeting AS (  
+            SELECT
+                employee_id,
+                EXTRACT(WEEK FROM meeting_date) AS week,
+                EXTRACT (YEAR FROM meeting_date) AS year,
+                SUM(CASE WHEN meeting_type IN ('Training','Client','Team') THEN duration_hours END ) AS total_meeting 
+            FROM meetings
+            GROUP BY employee_id,week,year
+            ORDER BY employee_id
+    )
+
+    SELECT 
+        im.employee_id,
+        e.employee_name,
+        e.department,
+        COUNT(*) AS meeting_heavy_weeks
+    FROM is_meeting im
+    JOIN employees e 
+    ON im.employee_id = e.employee_id
+    WHERE im.total_meeting > 20 
+    GROUP BY   im.employee_id,
+                e.employee_name,
+                e.department,
+                im.year
+    HAVING COUNT(*) >= 2 
+
+
+
+--- Solution 2 
     WITH notation AS (
     SELECT 
         e.employee_id,
@@ -175,7 +222,7 @@ INSERT INTO meetings (meeting_id, employee_id, meeting_date, meeting_type, durat
         ORDER BY meeting_heavy_weeks DESC , employee_name ASC
         
       
--- ### Solution 2 
+-- ### Solution 3 
     WITH notation AS (
         SELECT 
             e.employee_id,
