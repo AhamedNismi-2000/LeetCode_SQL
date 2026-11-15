@@ -197,4 +197,48 @@ INSERT INTO inventory (inventory_id, store_id, product_name, quantity, price) VA
 MAX(CASE WHEN exp = 1 THEN quantity END)
 <
 MAX(CASE WHEN cheap = 1 THEN quantity END)      
-   ORDER BY  imbalance_ratio DESC , store_name       
+   ORDER BY  imbalance_ratio DESC , store_name  
+
+
+
+--- SOlution 2 
+
+    WITH category AS (
+    SELECT
+        store_id,
+        product_name,
+        quantity,
+        price,
+        RANK() OVER(PARTITION BY store_id ORDER BY price ) AS cheapest_product,
+        RANK() OVER(PARTITION BY store_id ORDER BY price DESC ) AS most_exp_product
+    FROM Inventory   
+    ) ,
+    unique_products AS (
+        
+        SELECT 
+        store_id,
+        COUNT(DISTINCT product_name) AS different 
+        FROM Inventory 
+        GROUP BY store_id
+        HAVING COUNT(DISTINCT product_name) >=3 
+    
+    )
+    SELECT 
+    u.store_id,
+    s.store_name,
+    s.location,
+    MAX(CASE WHEN c.most_exp_product = 1 THEN product_name END ) AS most_exp_product,
+    MAX(CASE WHEN c.cheapest_product = 1 THEN product_name END ) AS cheapest_product,
+    ROUND(MAX(CASE WHEN c.cheapest_product = 1 THEN quantity END ) / 
+    MAX(CASE WHEN c.most_exp_product = 1 THEN quantity END ),2) AS imbalance_ratio
+    FROM category c
+    JOIN unique_products u
+    ON c.store_id = u.store_id
+    JOIN stores s 
+    ON s.store_id = u.store_id
+    GROUP BY   u.store_id,
+               s.store_name,
+               s.location
+    HAVING            
+        MAX(CASE WHEN c.cheapest_product = 1 THEN quantity END )  > MAX(CASE WHEN c.most_exp_product = 1 THEN quantity END ) 
+    ORDER BY  imbalance_ratio DESC , store_name    
