@@ -180,9 +180,9 @@ INSERT INTO reading_sessions (session_id, book_id, reader_name, pages_read, sess
     SELECT 
         book_id,
         MAX(CASE WHEN session_rating <= 2 THEN 1 ELSE 0 END ) AS min,
-        MAX(CASE WHEN session_rating >=4  THEN 1 ELSE 0 END ) AS max,
+        MAX(CASE WHEN session_rating >= 4 THEN 1 ELSE 0 END ) AS max,
         MAX(session_rating) - MIN(session_rating) AS rating_spread,
-        SUM(CASE WHEN session_rating <= 2 OR session_rating >=4 THEN 1 ELSE 0 END ) / COUNT(*)*1.0 AS polarization_score 
+        ROUND(SUM(CASE WHEN session_rating <= 2 OR session_rating >=4 THEN 1 ELSE 0 END ) / COUNT(*),2) AS polarization_score 
     FROM reading_sessions
     GROUP BY book_id
     HAVING COUNT(*) >= 5 AND  MAX(CASE WHEN session_rating <= 2 THEN 1 ELSE 0 END ) = 1 AND 
