@@ -201,7 +201,7 @@ MAX(CASE WHEN cheap = 1 THEN quantity END)
 
 
 
---- SOlution 2 
+--- Solution 2 
 
     WITH category AS (
     SELECT

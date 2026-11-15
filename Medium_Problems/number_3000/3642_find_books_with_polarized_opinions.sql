@@ -27,13 +27,15 @@ Table: reading_sessions
 +----------------+---------+
 session_id is the unique ID for this table.
 Each row represents a reading session where someone read a portion of a book. session_rating is on a scale of 1-5.
-Write a solution to find books that have polarized opinions - books that receive both very high ratings and very low ratings from different readers.
+Write a solution to find books that have polarized opinions - 
+books that receive both very high ratings and very low ratings from different readers.
 
 A book has polarized opinions if it has at least one rating ≥ 4 and at least one rating ≤ 2
 Only consider books that have at least 5 reading sessions
 Calculate the rating spread as (highest_rating - lowest_rating)
 Calculate the polarization score as the number of extreme ratings (ratings ≤ 2 or ≥ 4) divided by total sessions
 Only include books where polarization score ≥ 0.6 (at least 60% extreme ratings)
+
 Return the result table ordered by polarization score in descending order, then by title in descending order.
 The polarization score should be rounded to 2 decimal places.
 
@@ -118,7 +120,11 @@ The result table is ordered by polarization score in descending order, then by b
 
 
 */
+ DROP TABLE IF EXISTS Books, reading_sessions CASCADE;
 
+
+
+    
 
 
 CREATE TABLE books (
@@ -170,6 +176,36 @@ INSERT INTO reading_sessions (session_id, book_id, reader_name, pages_read, sess
 
 --### Solution 1 
 
+        WITH eligible AS (
+    SELECT 
+        book_id,
+        MAX(CASE WHEN session_rating <= 2 THEN 1 ELSE 0 END ) AS min,
+        MAX(CASE WHEN session_rating >=4  THEN 1 ELSE 0 END ) AS max,
+        MAX(session_rating) - MIN(session_rating) AS rating_spread,
+        SUM(CASE WHEN session_rating <= 2 OR session_rating >=4 THEN 1 ELSE 0 END ) / COUNT(*)*1.0 AS polarization_score 
+    FROM reading_sessions
+    GROUP BY book_id
+    HAVING COUNT(*) >= 5 AND  MAX(CASE WHEN session_rating <= 2 THEN 1 ELSE 0 END ) = 1 AND 
+    MAX(CASE WHEN session_rating >=4  THEN 1 ELSE 0 END ) = 1 
+ )
+  SELECT 
+        e.book_id,
+        b.title,
+        b.author,
+        b.genre,
+        b.pages,
+        e.rating_spread,
+        e.polarization_score
+  FROM eligible e
+  JOIN  books b
+  ON b.book_id = e.book_id
+  WHERE e.polarization_score >= 0.6 
+  ORDER BY polarization_score DESC, b.title DESC;
+
+
+  --- Solution 2 
+
+
   WITH polarized_opinions AS (
     SELECT 
         book_id,
@@ -209,4 +245,13 @@ INSERT INTO reading_sessions (session_id, book_id, reader_name, pages_read, sess
     WHERE ROUND(rs.extreme_ratings * 1.0 / rs.total_sessions, 2) >= 0.6
     ORDER BY polarization_score DESC, b.title DESC;
 
-    
+
+
+   
+
+
+
+
+
+
+   
