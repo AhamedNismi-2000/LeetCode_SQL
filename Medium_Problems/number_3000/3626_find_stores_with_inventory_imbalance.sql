@@ -25,7 +25,8 @@ Table: inventory
 +-------------+---------+
 inventory_id is the unique identifier for this table.
 Each row represents the inventory of a specific product at a specific store.
-Write a solution to find stores that have inventory imbalance - stores where the most expensive product has lower stock than the cheapest product.
+Write a solution to find stores that have inventory imbalance - 
+stores where the most expensive product has lower stock than the cheapest product.
 
 For each store, identify the most expensive product (highest price) and its quantity
 For each store, identify the cheapest product (lowest price) and its quantity
@@ -110,6 +111,7 @@ Plaza Store (store_id = 5): Only has 2 products (Camera, Lens) - doesn't meet mi
 The Results table is ordered by imbalance ratio in descending order, then by store name in ascending order
 */
 
+ DROP TABLE IF EXISTS Stores,Inventory CASCADE;
 
 
 CREATE TABLE stores (
@@ -183,8 +185,7 @@ INSERT INTO inventory (inventory_id, store_id, product_name, quantity, price) VA
             i.quantity,
             i.product_name,
           ROW_NUMBER() OVER (PARTITION BY i.store_id ORDER BY price DESC) AS exp,
-          ROW_NUMBER() OVER (PARTITION BY i.store_id ORDER BY price ) AS cheap
-          
+          ROW_NUMBER() OVER (PARTITION BY i.store_id ORDER BY price ) AS cheap 
        FROM different_products dp
        JOIN inventory  i
        ON i.store_id = dp.store_id 
