@@ -13,13 +13,15 @@ Table: customer_transactions
 | transaction_type | varchar |
 +------------------+---------+
 transaction_id is the unique identifier for this table.
+
 transaction_type can be either 'purchase' or 'refund'.
 Write a solution to find loyal customers. A customer is considered loyal if they meet ALL the following criteria:
 
 Made at least 3 purchase transactions.
 Have been active for at least 30 days.
 Their refund rate is less than 20% .
-Refund rate is the proportion of transactions that are refunds, calculated as the number of refund transactions divided by the total number of transactions (purchases plus refunds).
+Refund rate is the proportion of transactions that are refunds, 
+calculated as the number of refund transactions divided by the total number of transactions (purchases plus refunds).
 
 Return the result table ordered by customer_id in ascending order.
 
@@ -91,6 +93,16 @@ Qualifies as loyal
 The result table is ordered by customer_id in ascending order.
 
 */
+ DROP TABLE IF EXISTS customer_transactions  CASCADE;
+
+ Made at least 3 purchase transactions.
+Have been active for at least 30 days.
+Their refund rate is less than 20% .
+Refund rate is the proportion of transactions that are refunds, 
+calculated as the number of refund transactions divided by the total number of transactions (purchases plus refunds).
+
+transaction_id | customer_id | transaction_date | amount | transaction_type
+
 
 
 
@@ -150,3 +162,24 @@ INSERT INTO customer_transactions (
         AND DATEDIFF(MAX(transaction_date), MIN(transaction_date)) >= 30
         AND SUM(CASE WHEN transaction_type = 'refund' THEN 1 ELSE 0 END) * 1.0 / COUNT(*) < 0.2
     ORDER BY customer_id ASC;
+
+
+    ---- Solution 3 CTE 
+      
+  WITH loyal_customer AS (
+    SELECT 
+        customer_id,
+        COUNT(CASE WHEN transaction_type = 'purchase' THEN 1 END ) AS total,   -- if include else as well it will count 0 because COUNT fn is count the rows intead value 
+        MAX(transaction_date) - MIN(transaction_date) AS active,
+        SUM(CASE WHEN transaction_type = 'refund' THEN 1 ELSE 0 END ) * 100 / COUNT (*) AS refund_perc
+    FROM customer_transactions  
+    GROUP BY customer_id
+    HAVING   
+           COUNT(CASE WHEN transaction_type = 'purchase' THEN 1 END ) >= 3  AND 
+           MAX(transaction_date) - MIN(transaction_date) >= 30              AND  
+           SUM(CASE WHEN transaction_type = 'refund' THEN 1 ELSE 0 END ) * 100 / COUNT (*) < 20 
+  )
+    SELECT 
+       customer_id
+    FROM loyal_customer   
+    
