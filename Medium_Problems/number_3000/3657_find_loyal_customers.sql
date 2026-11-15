@@ -164,7 +164,7 @@ INSERT INTO customer_transactions (
     ORDER BY customer_id ASC;
 
 
-    ---- Solution 3 CTE 
+    ---- Solution 3 CTE This Version For See What Happen Inside
       
   WITH loyal_customer AS (
     SELECT 
@@ -174,12 +174,11 @@ INSERT INTO customer_transactions (
         SUM(CASE WHEN transaction_type = 'refund' THEN 1 ELSE 0 END ) * 100 / COUNT (*) AS refund_perc
     FROM customer_transactions  
     GROUP BY customer_id
-    HAVING   
-           COUNT(CASE WHEN transaction_type = 'purchase' THEN 1 END ) >= 3  AND 
-           MAX(transaction_date) - MIN(transaction_date) >= 30              AND  
-           SUM(CASE WHEN transaction_type = 'refund' THEN 1 ELSE 0 END ) * 100 / COUNT (*) < 20 
   )
     SELECT 
        customer_id
-    FROM loyal_customer   
+    FROM loyal_customer  
+    WHERE total >= 3 AND 
+          active >= 30 AND 
+          refund_perc < 20  
     
