@@ -103,13 +103,14 @@
     The results table is ordered by average_rating DESC, then customer_id DESC.
         */
     
+     DROP TABLE IF EXISTS restaurant_orders CASCADE;
 
  WITH golden_hour_customer AS (
      SELECT 
          customer_id,
          COUNT(*) AS total_orders,
          ROUND(SUM(CASE WHEN EXTRACT(HOUR FROM order_timestamp) BETWEEN 11 AND 14 THEN 1 
-                  WHEN EXTRACT(HOUR FROM order_timestamp) BETWEEN 18 AND 21 THEN 1 ELSE 0 END ) * 100 / COUNT(*),2) AS peak_hour_perc,
+                  WHEN EXTRACT(HOUR FROM order_timestamp) BETWEEN 18 AND 21 THEN 1 ELSE 0 END ) * 100 / COUNT(*),2) AS peak_hour_percentage,
          ROUND(AVG(order_rating),2) AS avg_rating,
          SUM(CASE WHEN order_rating IS  NULL THEN 0 ELSE 1 END ) * 100 / COUNT(*) AS rated_orders_perc
      FROM restaurant_orders
@@ -119,13 +120,13 @@
   SELECT 
      customer_id,
      total_orders,
-     peak_hour_perc,
-     avg_rating
+     peak_hour_percentage,
+     avg_rating AS average_rating
   FROM golden_hour_customer
   WHERE avg_rating >= 4.0 AND peak_hour_perc >= 60 AND rated_orders_perc >= 50 
   ORDER BY avg_rating DESC , customer_id DESC 
 
-    DROP TABLE IF EXISTS restaurant_orders CASCADE;
+   
 
 
     CREATE TABLE restaurant_orders (
