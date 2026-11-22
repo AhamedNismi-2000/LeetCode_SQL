@@ -30,9 +30,12 @@ users_id is the primary key (column with unique values) for this table.
 The table holds all users. Each user has a unique users_id, and role is an ENUM type of ('client', 'driver', 'partner').
 banned is an ENUM (category) type of ('Yes', 'No').
 
-The cancellation rate is computed by dividing the number of canceled (by client or driver) requests with unbanned users by the total number of requests with unbanned users on that day.
+The cancellation rate is computed by dividing the number of canceled 
+(by client or driver) requests with unbanned users by the total number of requests with unbanned users on that day.
 
-Write a solution to find the cancellation rate of requests with unbanned users (both client and driver must not be banned) each day between "2013-10-01" and "2013-10-03" with at least one trip. Round Cancellation Rate to two decimal points.
+Write a solution to find the cancellation rate of requests with unbanned users 
+(both client and driver must not be banned) each day between "2013-10-01" and "2013-10-03" with at least one trip.
+ Round Cancellation Rate to two decimal points.
 
 Return the result table in any order.
 
@@ -98,6 +101,10 @@ On 2013-10-03:
 
 
 */
+  DROP TABLE IF EXISTS Users CASCADE;
+
+
+
 
 
     CREATE TABLE Users (
@@ -148,8 +155,25 @@ On 2013-10-03:
   --   (both client and driver must not be banned) each day between "2013-10-01" and "2013-10-03" with at least one trip. 
   --   Round Cancellation Rate to two decimal points.
 
-   SELECT * FROM users;
-   SELECT * FROM  trips
+   
+
+   
+    SELECT 
+      request_at AS Day,
+      ROUND( SUM(CASE WHEN status <> 'completed' THEN 1  ELSE 0  END) * 1.0 / COUNT(*),2) AS Cancellation_Rate
+  FROM trips t
+  JOIN users u
+      ON t.client_id = u.users_id
+  JOIN users u1
+      ON u1.users_id = t.driver_id
+  WHERE t.request_at BETWEEN '2013-10-01' AND '2013-10-03'
+      AND u.banned = 'No'
+      AND u1.banned = 'No'
+  GROUP BY request_at
+  ORDER BY request_at;
+    
+
+    --- Solution 2 
 
 
      SELECT 
@@ -161,7 +185,7 @@ On 2013-10-03:
         ON t.client_id = u.users_id
     JOIN Users d
         ON t.driver_id = d.users_id   
-    WHERE WHERE d.banned = 'No'  AND u.banned = 'No'
+     WHERE d.banned = 'No'  AND u.banned = 'No'
     AND 
     t.request_at BETWEEN '2013-10-01' AND '2013-10-03'
     GROUP BY t.request_at 
@@ -184,3 +208,7 @@ On 2013-10-03:
     AND d.banned = 'No'
     AND t.request_at BETWEEN '2013-10-01' AND '2013-10-03'
   GROUP BY t.request_at;
+
+
+
+
