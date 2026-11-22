@@ -28,7 +28,8 @@ id is the primary key (column with unique values) for this table.
 Each row of this table indicates the ID of a department and its name.
  
 
-A company's executives are interested in seeing who earns the most money in each of the company's departments. A high earner in a department is an employee who has a salary in the top three unique salaries for that department.
+A company's executives are interested in seeing who earns the most money in each of the company's departments.
+ A high earner in a department is an employee who has a salary in the top three unique salaries for that department.
 
 Write a solution to find the employees who are high earners in each of the departments.
 
@@ -89,6 +90,13 @@ There are no employees with the exact same name, salary and department.  give ta
 
 */
 
+    
+    DROP TABLE IF EXISTS Department CASCADE;
+
+
+
+
+
     CREATE TABLE Department (
         id INT PRIMARY KEY,
         name VARCHAR(255)
@@ -128,8 +136,7 @@ There are no employees with the exact same name, salary and department.  give ta
 
   -- ### Solution 1 
 
-   SELECT * FROM department;
-   SELECT * FROM employee
+
 
  
 
@@ -150,5 +157,24 @@ There are no employees with the exact same name, salary and department.  give ta
    ) temp
   WHERE salary_rank <= 3 
   ORDER BY department ASC , salary DESC
+
+
+  
+  WITH top_3 AS (
+        SELECT 
+        d.name AS department,
+        e.name AS employee,
+        e.salary,
+        DENSE_RANK() OVER (PARTITION BY departmentId ORDER BY salary DESC ) AS rnk
+        FROM employee e   
+        JOIN department d 
+        ON e.departmentid = d.id 
+  )
+   SELECT 
+       department,
+       employee,
+       salary
+   FROM top_3
+   WHERE rnk <= 3  
 
        

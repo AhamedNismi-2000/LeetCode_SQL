@@ -79,6 +79,11 @@ Meets the consistency requirement
 The Results table is ordered by reaction_ratio in descending order, then by user_id in ascending order.
 
  */
+   DROP TABLE IF  reactions EXISTS CASCADE;
+
+
+ 
+
 CREATE TABLE
     reactions (
         user_id INT,
@@ -122,8 +127,7 @@ VALUES
             COUNT(*) AS reaction_count
         FROM reactions
         GROUP BY user_id, reaction
-    ),
-    ranked_reactions AS (
+    ), ranked_reactions AS(
         SELECT
             user_id,
             reaction,
@@ -166,3 +170,6 @@ VALUES
     AND total_reactions >= 5
     AND reaction_count * 1.0 / total_reactions >= 0.6
     ORDER BY reaction_ratio DESC, user_id ASC;
+
+    
+    
