@@ -16,7 +16,8 @@ Each row of this table contains the visit date and visit id to the stadium with 
 As the id increases, the date increases as well.
  
 
-Write a solution to display the records with three or more rows with consecutive id's, and the number of people is greater than or equal to 100 for each.
+Write a solution to display the records with three or more rows with consecutive id's,
+ and the number of people is greater than or equal to 100 for each.
 
 Retugrp the result table ordered by visit_date in ascending order.
 
@@ -54,8 +55,7 @@ The four rows with ids 5, 6, 7, and 8 have consecutive ids and each of them has 
 The rows with ids 2 and 3 are not included because we need at least three consecutive ids.
 
 
-*/
-
+*/    DROP TABLE IF EXISTS stadium CASCADE;
 
 
     CREATE TABLE Stadium (
@@ -130,6 +130,7 @@ The rows with ids 2 and 3 are not included because we need at least three consec
        JOIN class c 
        ON c.grp = s.grp    
 
-     
-       
 
+
+
+        
