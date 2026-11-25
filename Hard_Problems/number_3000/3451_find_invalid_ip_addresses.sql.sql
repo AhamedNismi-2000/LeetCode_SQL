@@ -58,6 +58,17 @@ The output table is ordered by invalid_count, ip in descending order respectivel
 
 
  */
+
+    DROP TABLE IF EXISTS logs CASCADE;
+
+
+
+
+
+
+
+
+
     CREATE TABLE
         logs (
             log_id INT PRIMARY KEY,
@@ -85,6 +96,45 @@ The output table is ordered by invalid_count, ip in descending order respectivel
 -- Has leading zeros in any octet (like 01.02.03.04)
 -- Has less or more than 4 octets
 -- Return the result table ordered by invalid_count, ip in descending order respectively. 
+
+
+      WITH cte AS (
+        SELECT
+            log_id,
+            ip,
+            STRING_TO_TABLE(ip, '.') AS part
+        FROM logs
+    ),
+    front AS (
+        SELECT DISTINCT
+            log_id,
+            ip
+        FROM cte
+        WHERE part LIKE '0%'
+        OR part::int > 255
+    ),
+    not_3 AS (
+        SELECT
+            log_id,
+            ip
+        FROM cte
+        GROUP BY log_id, ip
+        HAVING COUNT(*) <> 4
+    )
+    SELECT
+    l.ip,
+    COUNT(*) AS invalid_count
+    FROM logs l
+    LEFT JOIN front f
+        ON f.log_id = l.log_id
+    LEFT JOIN not_3 n
+        ON n.log_id = l.log_id
+    WHERE f.log_id IS NOT NULL
+    OR    n.log_id IS NOT NULL  
+    GROUP BY  l.ip   
+    ORDER BY invalid_count DESC, l.ip DESC;
+
+  
 
 
    WITH ip_parts AS (

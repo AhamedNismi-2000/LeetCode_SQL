@@ -131,6 +131,25 @@ The rows with ids 2 and 3 are not included because we need at least three consec
        ON c.grp = s.grp    
 
 
-
+WITH cte AS (
+  SELECT 
+     id, 
+     visit_date,
+     people,
+     LAG(id) OVER(ORDER BY id ) AS prev_1,
+     LAG(id,2) OVER(ORDER BY id ) AS prev_2,
+     LAG(id,3) OVER(ORDER BY id ) AS prev_3
+  FROM  Stadium  
+  
+)
+SELECT 
+  id,
+  visit_date,
+  people
+FROM cte 
+WHERE id - 1 = prev_1
+AND id - 2 = prev_2
+AND id - 3 = prev_3  
+AND people >= 100
 
         
