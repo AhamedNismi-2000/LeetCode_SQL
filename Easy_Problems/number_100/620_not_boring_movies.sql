@@ -48,7 +48,7 @@
 
 
 
-    DROP TABLE Cinema CASCADE ;
+    DROP TABLE IF EXISTS Cinema CASCADE ;
 
     -- Create table
     CREATE TABLE Cinema (
