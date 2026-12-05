@@ -17,10 +17,10 @@ A collection of **solved LeetCode SQL problems** written in **PostgreSQL** to st
 ## 📸 Preview
 
 ### Problem statement (620. Not Boring Movies)
-![Problem statement and example](images/leet.png)
+![Problem statement and example](./leet.png)
 
 ### Solutions and output in VS Code (SQLTools)
-![SQL solutions running in SQLTools](images/leet2.png)
+![SQL solutions running in SQLTools](./leet2.png)
 
 ---
 
