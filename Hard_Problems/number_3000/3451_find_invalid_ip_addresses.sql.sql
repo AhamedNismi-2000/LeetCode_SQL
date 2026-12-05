@@ -122,8 +122,7 @@ The output table is ordered by invalid_count, ip in descending order respectivel
         HAVING COUNT(*) <> 4
     )
     SELECT
-      l.ip,
-      COUNT(*) AS invalid_count
+   *
     FROM logs l
     LEFT JOIN front f
         ON f.log_id = l.log_id
