@@ -213,4 +213,8 @@ If this repository helped you, please give it a ⭐. It motivates me to keep sol
 
 ## 👤 Author
 
+<<<<<<< HEAD
 **Nismi**: [GitHub](https://github.com/AhamedNismi-2000)
+=======
+**Nismi**: [GitHub](https://github.com/AhamedNismi-2000)
+>>>>>>> 9b8b5051a043a6b9a1d960976f526ff90f825ad6
